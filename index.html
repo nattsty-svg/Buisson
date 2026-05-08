@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Compta Prière — Gestion Financière du Groupe de Prière</title>
+    <meta name="description" content="Application de comptabilité pour groupe de prière avec authentification sécurisée.">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- ===================== AUTH SCREEN ===================== -->
+    <div id="auth-screen" class="auth-screen">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <div class="logo-icon" style="width:64px;height:64px;font-size:32px;margin:0 auto 16px">✝</div>
+                <h1 class="auth-title">Compta Prière</h1>
+                <p class="auth-subtitle">Groupe de Prière — Espace sécurisé</p>
+            </div>
+
+            <!-- Login Form -->
+            <form id="form-login" class="auth-form active">
+                <div class="form-group">
+                    <label for="login-email">Email</label>
+                    <input type="email" id="login-email" required placeholder="votre@email.com" autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="login-password">Mot de passe</label>
+                    <input type="password" id="login-password" required placeholder="••••••••" autocomplete="current-password">
+                </div>
+                <div id="login-error" class="auth-error"></div>
+                <button type="submit" class="btn btn-primary auth-btn" id="btn-login">Se connecter</button>
+                <p class="auth-switch"><a href="#" id="show-forgot">Mot de passe oublié ?</a></p>
+                <p class="auth-switch">Pas encore de compte ? <a href="#" id="show-register">Créer un compte</a></p>
+            </form>
+
+            <!-- Forgot Password Form -->
+            <form id="form-forgot" class="auth-form">
+                <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:16px">Entrez votre email pour recevoir un lien de réinitialisation.</p>
+                <div class="form-group">
+                    <label for="forgot-email">Email</label>
+                    <input type="email" id="forgot-email" required placeholder="votre@email.com" autocomplete="email">
+                </div>
+                <div id="forgot-error" class="auth-error"></div>
+                <div id="forgot-success" style="color:var(--accent-success);font-size:0.82rem;margin-top:8px;text-align:center;min-height:20px"></div>
+                <button type="submit" class="btn btn-primary auth-btn" id="btn-forgot">Envoyer le lien</button>
+                <p class="auth-switch"><a href="#" id="show-login-from-forgot">Retour à la connexion</a></p>
+            </form>
+
+            <!-- Register Form -->
+            <form id="form-register" class="auth-form">
+                <div class="form-group">
+                    <label for="register-name">Nom complet</label>
+                    <input type="text" id="register-name" required placeholder="Jean Dupont">
+                </div>
+                <div class="form-group">
+                    <label for="register-email">Email</label>
+                    <input type="email" id="register-email" required placeholder="votre@email.com" autocomplete="email">
+                </div>
+                <div class="form-group">
+                    <label for="register-password">Mot de passe</label>
+                    <input type="password" id="register-password" required placeholder="Min. 6 caractères" minlength="6" autocomplete="new-password">
+                </div>
+                <div id="register-error" class="auth-error"></div>
+                <button type="submit" class="btn btn-primary auth-btn" id="btn-register">Créer mon compte</button>
+                <p class="auth-switch">Déjà un compte ? <a href="#" id="show-login">Se connecter</a></p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================== PENDING SCREEN ===================== -->
+    <div id="pending-screen" class="auth-screen hidden">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <div class="logo-icon" style="width:64px;height:64px;font-size:32px;margin:0 auto 16px">⏳</div>
+                <h1 class="auth-title">Compte en attente</h1>
+                <p class="auth-subtitle" style="margin-top:12px">Votre inscription a bien été reçue ! Un administrateur doit valider votre compte avant que vous puissiez accéder à l'application.</p>
+                <p style="margin-top:20px;font-size:0.85rem;color:var(--text-muted)">Vous recevrez l'accès dès que votre compte sera approuvé.</p>
+                <button class="btn btn-secondary" id="btn-pending-logout" style="margin-top:24px;width:100%;justify-content:center">Se déconnecter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== REJECTED SCREEN ===================== -->
+    <div id="rejected-screen" class="auth-screen hidden">
+        <div class="auth-card">
+            <div class="auth-logo">
+                <div class="logo-icon" style="width:64px;height:64px;font-size:32px;margin:0 auto 16px;background:linear-gradient(135deg,var(--accent-danger),#ef4444)">✕</div>
+                <h1 class="auth-title">Accès refusé</h1>
+                <p class="auth-subtitle" style="margin-top:12px">Votre compte a été désactivé par un administrateur. Contactez le responsable du groupe pour plus d'informations.</p>
+                <button class="btn btn-secondary" id="btn-rejected-logout" style="margin-top:24px;width:100%;justify-content:center">Se déconnecter</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- ===================== APP (hidden until auth) ===================== -->
+    <div id="app-container" style="display:none">
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <div class="logo-icon">✝</div>
+                    <div class="logo-text">
+                        <span class="logo-title">Compta Prière</span>
+                        <span class="logo-subtitle">Groupe de Prière</span>
+                    </div>
+                </div>
+            </div>
+            <ul class="nav-menu">
+                <li class="nav-item active" data-page="dashboard"><span class="nav-icon">📊</span><span class="nav-label">Tableau de bord</span></li>
+                <li class="nav-item" data-page="members"><span class="nav-icon">👥</span><span class="nav-label">Membres</span></li>
+                <li class="nav-item" data-page="participations"><span class="nav-icon">💰</span><span class="nav-label">Participations</span></li>
+                <li class="nav-item" data-page="quetes"><span class="nav-icon">🙏</span><span class="nav-label">Quêtes</span></li>
+                <li class="nav-item" data-page="historique"><span class="nav-icon">📜</span><span class="nav-label">Historique</span></li>
+                <li class="nav-item admin-only" data-page="admin" id="nav-admin"><span class="nav-icon">⚙️</span><span class="nav-label">Administration</span></li>
+            </ul>
+            <div class="sidebar-footer">
+                <div class="user-info" id="user-info"></div>
+                <button class="btn btn-secondary btn-sm" id="btn-logout" style="width:100%;margin-top:8px">Déconnexion</button>
+            </div>
+        </nav>
+
+        <header class="mobile-header">
+            <button class="hamburger" id="hamburger-btn" aria-label="Menu"><span></span><span></span><span></span></button>
+            <span class="mobile-title">Compta Prière</span>
+        </header>
+
+        <main class="main-content">
+            <!-- DASHBOARD -->
+            <section class="page active" id="page-dashboard">
+                <div class="page-header"><h1>Tableau de Bord</h1><p class="page-subtitle">Vue d'ensemble — <strong>Temps réel</strong> 🟢</p></div>
+                <div class="stats-grid">
+                    <div class="stat-card stat-primary"><div class="stat-icon">👥</div><div class="stat-info"><span class="stat-value" id="dashboard-total-members">0</span><span class="stat-label">Membres</span></div></div>
+                    <div class="stat-card stat-success"><div class="stat-icon">💰</div><div class="stat-info"><span class="stat-value" id="dashboard-total-participations">0 €</span><span class="stat-label">Participations ce mois</span></div></div>
+                    <div class="stat-card stat-warning"><div class="stat-icon">🙏</div><div class="stat-info"><span class="stat-value" id="dashboard-total-quetes">0 €</span><span class="stat-label">Quêtes ce mois</span></div></div>
+                    <div class="stat-card stat-info"><div class="stat-icon">📈</div><div class="stat-info"><span class="stat-value" id="dashboard-total-global">0 €</span><span class="stat-label">Total global</span></div></div>
+                </div>
+                <div class="month-selector-wrapper">
+                    <button class="btn btn-icon" id="dashboard-prev-month">‹</button>
+                    <span class="month-display" id="dashboard-month-display"></span>
+                    <button class="btn btn-icon" id="dashboard-next-month">›</button>
+                </div>
+                <div class="dashboard-grid">
+                    <div class="card"><div class="card-header"><h2>Statut des participations</h2><span class="badge badge-primary" id="dashboard-paid-count">0/0</span></div>
+                        <div class="progress-bar-wrapper"><div class="progress-bar"><div class="progress-fill" id="dashboard-progress-fill" style="width:0%"></div></div><span class="progress-text" id="dashboard-progress-text">0%</span></div>
+                        <div class="member-status-list" id="dashboard-member-status-list"></div></div>
+                    <div class="card"><div class="card-header"><h2>Dernières quêtes</h2></div><div class="quete-list" id="dashboard-recent-quetes"></div></div>
+                </div>
+            </section>
+
+            <!-- MEMBERS -->
+            <section class="page" id="page-members">
+                <div class="page-header"><h1>Membres</h1><p class="page-subtitle">Liste des membres du groupe</p></div>
+                <div class="action-bar">
+                    <button class="btn btn-primary admin-only" id="btn-add-member"><span class="btn-icon-left">+</span> Ajouter un membre</button>
+                    <div class="search-box"><input type="text" id="member-search" placeholder="Rechercher..."></div>
+                </div>
+                <div class="members-grid" id="members-grid"></div>
+            </section>
+
+            <!-- PARTICIPATIONS -->
+            <section class="page" id="page-participations">
+                <div class="page-header"><h1>Participations Mensuelles</h1><p class="page-subtitle">10€ par membre par mois</p></div>
+                <div class="action-bar">
+                    <button class="btn btn-primary admin-only" id="btn-add-participation"><span class="btn-icon-left">+</span> Enregistrer</button>
+                    <div class="month-selector-wrapper compact">
+                        <button class="btn btn-icon" id="part-prev-month">‹</button>
+                        <span class="month-display" id="part-month-display"></span>
+                        <button class="btn btn-icon" id="part-next-month">›</button>
+                    </div>
+                </div>
+                <div class="table-wrapper"><table class="data-table"><thead><tr><th>Membre</th><th>Montant</th><th>Date</th><th>Statut</th><th class="admin-only">Actions</th></tr></thead><tbody id="participations-tbody"></tbody></table></div>
+                <div class="participation-summary" id="participation-summary"></div>
+            </section>
+
+            <!-- QUÊTES -->
+            <section class="page" id="page-quetes">
+                <div class="page-header"><h1>Quêtes des Rencontres</h1><p class="page-subtitle">Collectes de chaque rencontre</p></div>
+                <div class="action-bar"><button class="btn btn-primary admin-only" id="btn-add-quete"><span class="btn-icon-left">+</span> Nouvelle quête</button></div>
+                <div class="quetes-grid" id="quetes-grid"></div>
+            </section>
+
+            <!-- HISTORIQUE -->
+            <section class="page" id="page-historique">
+                <div class="page-header"><h1>Historique</h1><p class="page-subtitle">Toutes les transactions</p></div>
+                <div class="action-bar"><div class="filter-group">
+                    <select id="history-type-filter" class="select-input"><option value="all">Tous</option><option value="participation">Participations</option><option value="quete">Quêtes</option></select>
+                    <select id="history-member-filter" class="select-input"><option value="all">Tous les membres</option></select>
+                </div></div>
+                <div class="table-wrapper"><table class="data-table"><thead><tr><th>Date</th><th>Type</th><th>Membre</th><th>Montant</th><th>Détails</th></tr></thead><tbody id="history-tbody"></tbody></table></div>
+            </section>
+
+            <!-- ADMIN -->
+            <section class="page admin-only" id="page-admin">
+                <div class="page-header"><h1>Administration</h1><p class="page-subtitle">Gestion des utilisateurs et des administrateurs</p></div>
+
+                <!-- Pending Users -->
+                <div class="card" style="max-width:700px" id="card-pending">
+                    <div class="card-header"><h2>🔔 Demandes en attente</h2><span class="badge badge-primary" id="pending-count">0</span></div>
+                    <p style="font-size:0.85rem;color:var(--text-secondary);margin-bottom:16px">Ces utilisateurs attendent votre validation pour accéder à l'application.</p>
+                    <div id="pending-list"></div>
+                </div>
+
+                <!-- Approved Users -->
+                <div class="card" style="max-width:700px;margin-top:20px">
+                    <div class="card-header"><h2>✅ Membres validés</h2></div>
+                    <div id="approved-list"></div>
+                </div>
+
+                <!-- Rejected Users -->
+                <div class="card" style="max-width:700px;margin-top:20px" id="card-rejected">
+                    <div class="card-header"><h2>🚫 Membres refusés / désactivés</h2></div>
+                    <div id="rejected-list"></div>
+                </div>
+
+                <!-- Admins -->
+                <div class="card" style="max-width:700px;margin-top:20px">
+                    <div class="card-header"><h2>⚙️ Administrateurs</h2></div>
+                    <div id="admin-list"></div>
+                    <form id="form-add-admin" style="display:flex;gap:10px;margin-top:16px">
+                        <input type="email" id="new-admin-email" placeholder="email@exemple.com" required class="select-input" style="flex:1">
+                        <button type="submit" class="btn btn-primary">Ajouter</button>
+                    </form>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal-overlay" id="modal-add-member"><div class="modal"><div class="modal-header"><h2>Ajouter un membre</h2><button class="modal-close" data-close="modal-add-member">&times;</button></div>
+        <form id="form-add-member" class="modal-body">
+            <div class="form-group"><label for="member-name">Nom complet</label><input type="text" id="member-name" required placeholder="Ex: Jean Dupont"></div>
+            <div class="form-group"><label for="member-phone">Téléphone</label><input type="tel" id="member-phone" placeholder="Ex: 06 12 34 56 78"></div>
+            <div class="form-group"><label for="member-email">Email</label><input type="email" id="member-email" placeholder="Ex: jean@email.com"></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-close="modal-add-member">Annuler</button><button type="submit" class="btn btn-primary">Ajouter</button></div>
+        </form></div></div>
+
+    <div class="modal-overlay" id="modal-add-participation"><div class="modal"><div class="modal-header"><h2>Enregistrer une participation</h2><button class="modal-close" data-close="modal-add-participation">&times;</button></div>
+        <form id="form-add-participation" class="modal-body">
+            <div class="form-group"><label for="part-member">Membre</label><select id="part-member" required class="select-input"><option value="">Sélectionner</option></select></div>
+            <div class="form-group"><label for="part-amount">Montant (€)</label><input type="number" id="part-amount" value="10" min="0" step="0.01" required></div>
+            <div class="form-group"><label for="part-month">Mois</label><input type="month" id="part-month" required></div>
+            <div class="form-group"><label for="part-date">Date</label><input type="date" id="part-date" required></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-close="modal-add-participation">Annuler</button><button type="submit" class="btn btn-primary">Enregistrer</button></div>
+        </form></div></div>
+
+    <div class="modal-overlay" id="modal-add-quete"><div class="modal"><div class="modal-header"><h2>Enregistrer une quête</h2><button class="modal-close" data-close="modal-add-quete">&times;</button></div>
+        <form id="form-add-quete" class="modal-body">
+            <div class="form-group"><label for="quete-date">Date</label><input type="date" id="quete-date" required></div>
+            <div class="form-group"><label for="quete-amount">Montant (€)</label><input type="number" id="quete-amount" min="0" step="0.01" required placeholder="Ex: 45.50"></div>
+            <div class="form-group"><label for="quete-notes">Notes</label><textarea id="quete-notes" rows="3" placeholder="Ex: Rencontre spéciale"></textarea></div>
+            <div class="modal-footer"><button type="button" class="btn btn-secondary" data-close="modal-add-quete">Annuler</button><button type="submit" class="btn btn-primary">Enregistrer</button></div>
+        </form></div></div>
+
+    <div class="modal-overlay" id="modal-member-detail"><div class="modal modal-large"><div class="modal-header"><h2 id="member-detail-name">Détail</h2><button class="modal-close" data-close="modal-member-detail">&times;</button></div><div class="modal-body" id="member-detail-body"></div></div></div>
+
+    <div class="modal-overlay" id="modal-confirm-delete"><div class="modal modal-small"><div class="modal-header"><h2>Confirmer</h2><button class="modal-close" data-close="modal-confirm-delete">&times;</button></div><div class="modal-body"><p id="confirm-delete-message">Êtes-vous sûr ?</p><div class="modal-footer"><button type="button" class="btn btn-secondary" data-close="modal-confirm-delete">Annuler</button><button type="button" class="btn btn-danger" id="btn-confirm-delete">Supprimer</button></div></div></div></div>
+
+    <div class="toast-container" id="toast-container"></div>
+
+    <script type="module" src="app.js"></script>
+</body>
+</html>
